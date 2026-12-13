@@ -578,12 +578,15 @@ jobs:
       - name: Install sing-box
         if: steps.rulesets.outputs.srs_count != '0'
         shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
 
           DOWNLOAD_URL="$(
             python <<'PY'
           import json
+          import os
           import platform
           import urllib.request
 
@@ -606,7 +609,8 @@ jobs:
           request = urllib.request.Request(
               "https://api.github.com/repos/SagerNet/sing-box/releases/latest",
               headers={
-                  "User-Agent": "custom-geoip-builder"
+                  "User-Agent": "custom-geoip-builder",
+                  "Authorization": "Bearer " + os.environ["GITHUB_TOKEN"],
               },
           )
 
@@ -697,12 +701,15 @@ jobs:
       - name: Install Mihomo
         if: steps.rulesets.outputs.mrs_count != '0'
         shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
 
           DOWNLOAD_URL="$(
             python <<'PY'
           import json
+          import os
           import platform
           import urllib.request
 
@@ -725,7 +732,8 @@ jobs:
           request = urllib.request.Request(
               "https://api.github.com/repos/MetaCubeX/mihomo/releases/latest",
               headers={
-                  "User-Agent": "custom-geoip-builder"
+                  "User-Agent": "custom-geoip-builder",
+                  "Authorization": "Bearer " + os.environ["GITHUB_TOKEN"],
               },
           )
 
