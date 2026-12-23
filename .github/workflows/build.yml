@@ -919,6 +919,9 @@ jobs:
             -print 2>/dev/null \
             | sort || true
 
+      - name: Generate native Quantumult X filters
+        run: python3 build_quantumultx.py
+
       - name: Generate checksums
         shell: bash
         run: |
@@ -926,7 +929,7 @@ jobs:
 
           rm -f rulesets.sha256sum
 
-          find srs mrs surge \
+          find srs mrs surge quantumultx \
             -maxdepth 1 \
             -type f \
             \( \
@@ -940,7 +943,7 @@ jobs:
             > rulesets.sha256sum
 
           if [ ! -s "rulesets.sha256sum" ]; then
-            echo "No SRS, MRS or Surge files configured." \
+            echo "No SRS, MRS, Surge or Quantumult X files configured." \
               > rulesets.sha256sum
           fi
 
@@ -974,6 +977,7 @@ jobs:
           mkdir -p publish/srs
           mkdir -p publish/mrs
           mkdir -p publish/surge
+          cp -r quantumultx publish/
 
           cp geoip.dat publish/
           cp geoip.dat.sha256sum publish/
@@ -1026,7 +1030,7 @@ jobs:
           tag_name: ${{ steps.time.outputs.TIMESTAMP }}
           name: ${{ steps.time.outputs.TIMESTAMP }}
           body: |
-            Auto-built custom GeoIP, SRS, MRS and Surge rule-set files.
+            Auto-built custom GeoIP, SRS, MRS, Surge and Quantumult X rule-set files.
 
             Build time: ${{ steps.time.outputs.TIMESTAMP }} HKT
           draft: false
@@ -1039,6 +1043,7 @@ jobs:
             srs/*.srs
             mrs/*.mrs
             surge/*.list
+            qx-assets/*.qx.list
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -1048,7 +1053,7 @@ jobs:
           tag_name: release
           name: Latest Release
           body: |
-            Always contains the latest custom GeoIP, SRS, MRS and Surge rule-set files.
+            Always contains the latest custom GeoIP, SRS, MRS, Surge and Quantumult X rule-set files.
 
             Build time: ${{ steps.time.outputs.TIMESTAMP }} HKT
           draft: false
@@ -1061,5 +1066,6 @@ jobs:
             srs/*.srs
             mrs/*.mrs
             surge/*.list
+            qx-assets/*.qx.list
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

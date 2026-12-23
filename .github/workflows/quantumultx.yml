@@ -1,0 +1,39 @@
+name: Quantumult X filters
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  filters:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/release
+          path: published
+          sparse-checkout: surge
+          persist-credentials: false
+      - name: Check published categories and every converted rule
+        run: |
+          set -euo pipefail
+          cp -r published/surge surge
+          python3 build_quantumultx.py
+          python3 - <<'PY'
+          from pathlib import Path
+          from build_quantumultx import convert
+          assert convert("IP-CIDR6,2001:db8::/32", "proxy").strip() == "ip6-cidr, 2001:db8::/32, proxy"
+          assert convert("DOMAIN-WILDCARD,*.icloud.com.*", "direct").strip() == "host-wildcard, *.icloud.com.*, direct"
+          sources = list(Path("surge").glob("*.list"))
+          assert sources
+          for src in sources:
+              dest = Path("quantumultx") / src.name
+              assert dest.read_bytes() == (Path("qx-assets") / f"{src.stem}.qx.list").read_bytes()
+              with src.open() as before, dest.open() as after:
+                  for old, new in zip(before, after, strict=True):
+                      kind, value = old.strip().split(",")
+                      key, actual, policy = new.strip().split(", ")
+                      assert key == kind.lower().replace("domain", "host").replace("ip-cidr6", "ip6-cidr")
+                      assert value == actual and policy in {"direct", "proxy"}
+          PY
